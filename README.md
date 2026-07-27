@@ -8,7 +8,9 @@ A Chromium browser extension that warns when Protected Health Information (PHI) 
 
 **100% client-side. No network calls. Ever.**
 
-Built by [Patient Protect](https://patient-protect.com). Landing page + install guide: [patient-protect.com/hipaa-shield](https://patient-protect.com/hipaa-shield).
+**License:** [MIT](./LICENSE) — free to use, modify, redistribute, and inspect the source.
+
+Built by [Patient Protect](https://patient-protect.com). Landing page + install guide: [patient-protect.com/hipaa-shield](https://patient-protect.com/hipaa-shield). Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/hipaa-shield-%E2%80%94-phi-detect/fmfdfhinnfakogpjajhkmgkdgibobhee).
 
 ## Why this exists
 
