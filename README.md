@@ -4,7 +4,7 @@
 
 # HIPAA Shield
 
-A Chromium browser extension that warns when Protected Health Information (PHI) is being typed or pasted into form fields — especially **AI chat interfaces like ChatGPT, Claude, Gemini, Copilot, and Perplexity**, which are the fastest-growing source of casual HIPAA violations in independent healthcare practices.
+A Chromium browser extension that warns when text matching a Protected Health Information (PHI) pattern is typed or pasted into a form field — especially **AI chat interfaces like ChatGPT, Claude, Gemini, Copilot, and Perplexity**.
 
 **100% client-side. No network calls. Ever.**
 
@@ -14,9 +14,11 @@ Built by [Patient Protect](https://patient-protect.com). Landing page + install 
 
 ## Why this exists
 
-Healthcare staff increasingly paste patient notes into consumer AI tools to summarize, rewrite, or draft from. Most of those tools don't sign a Business Associate Agreement (BAA), don't qualify as HIPAA-eligible at the consumer tier, and may use inputs for training. From the practice's standpoint, every paste is a potentially reportable disclosure under [HIPAA's Privacy Rule](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164#subpart-E).
+Healthcare staff increasingly paste patient notes into consumer AI tools to summarize, rewrite, or draft from. Do not assume a tool or plan is covered by a Business Associate Agreement — verify the vendor, the product and the plan before entering patient information. Terms differ between a free tier, a paid seat and an enterprise agreement, and they change.
 
-The browser is where the disclosure happens. So that's where the alert needs to be.
+The browser is where that decision gets made, so that is where the prompt to think about it belongs.
+
+**A detection is not a finding.** What the extension reports is that text matched a pattern. Whether the text is PHI, whether sending it would be an impermissible disclosure under [the Privacy Rule](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164#subpart-E), and whether any resulting event is a reportable breach under [45 CFR 164.402](https://www.ecfr.gov/current/title-45/section-164.402) are separate questions, answered afterwards by the regulated entity — not by this extension. A pattern match is not a HIPAA violation and is not a reportable breach.
 
 ## What it detects
 
@@ -40,12 +42,18 @@ Each rule is toggleable in the extension popup. Some are off by default to keep 
 - No identification of individual practices, users, or workflows.
 - No keystroke logging (only detection on existing text).
 - No analytics, ads, or upsell.
+- No detection history. There is no log, no counter, and no record of what was matched or where.
+- The only thing stored is your rule toggles, under a single `enabledRules` key in `chrome.storage.local`. It stays on the device, is not synced, and persists until you uninstall.
 
 Verify by reading [`src/content-script.js`](./src/content-script.js) — it's under 250 lines.
 
-## Install (developer mode)
+## Install
 
-This is a pre-release. The extension is not yet on the Chrome Web Store. To install locally:
+Published version: **0.1.0** ([manifest](./manifest.json)).
+
+**From the Chrome Web Store** — [HIPAA Shield — PHI Detection for Browsers](https://chromewebstore.google.com/detail/hipaa-shield-%E2%80%94-phi-detect/fmfdfhinnfakogpjajhkmgkdgibobhee).
+
+**From source (developer mode)**, to run a fork or audit a build yourself:
 
 1. Clone or download this repo
 2. Open Chrome → `chrome://extensions`
@@ -58,7 +66,15 @@ Works on Chrome, Edge, Brave, Arc, and other Chromium-based browsers. (Firefox v
 
 ## How it works
 
-The content script attaches input listeners to every text input, textarea, and contenteditable element on every page. When text matches one of the enabled regex rules (with Luhn validation on credit cards), a banner appears immediately above the input warning the user. The banner is dismissible per-input.
+The content script matches `<all_urls>`, so it runs on every page you visit and Chrome warns you accordingly at install. On each page it attaches input listeners to the fields it supports and inspects their contents locally:
+
+- `<textarea>` elements
+- `<input>` elements of type `text`, `search`, `url`, `tel`, `email` and **`password`**
+- any `contenteditable` region
+
+Password inputs are included deliberately: an identifier pasted into the wrong box is exactly the case worth catching. Everything read from any field is compared against the enabled rules in memory and then discarded. It is never transmitted, stored, or logged — see [What it does *not* do](#what-it-does-not-do).
+
+When text matches one of the enabled regex rules (with Luhn validation on credit cards), a banner appears immediately above the input warning the user. The banner is dismissible per-input.
 
 Architecture:
 
@@ -87,9 +103,9 @@ The extension is a **net** for the casual leaks — it's not a substitute for wo
 
 ## What problem this actually solves
 
-A medical assistant pastes a chart note into ChatGPT to summarize. They didn't think of it as a disclosure. The banner pops up: "Possible PHI detected — date of birth, SSN." The MA closes the tab.
+A medical assistant pastes a chart note into ChatGPT to summarize. They didn't think of it as a disclosure. The banner appears: "HIPAA Shield: possible PHI detected — Date of birth, Social Security Number." The MA stops and checks whether that tool is one the practice has cleared.
 
-That's the intervention. It happens at the moment of the choice, not in retrospect during an audit.
+That's the intervention: a prompt to think, at the moment of the choice rather than in retrospect during an audit. What happens next is the practice's call, and if an event does warrant review, that review happens outside the extension.
 
 ## License
 

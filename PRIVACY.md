@@ -1,6 +1,6 @@
 # Privacy Policy — HIPAA Shield
 
-Last updated: 2026-05-19
+Last updated: 2026-08-28
 
 ## Plain English
 
@@ -14,7 +14,11 @@ Everything the extension does happens entirely inside your browser, on your devi
 
 **Network requests.** The extension makes no network requests of any kind. There are no calls to any server, including Patient Protect's own infrastructure. This is enforced by the absence of any `host_permissions` in the [manifest](./manifest.json) and by the absence of any `fetch` or `XMLHttpRequest` calls in the source.
 
-**Local storage.** The extension uses `chrome.storage.local` only to remember which detection rules you've toggled on or off in the popup settings. This data lives only on your device. It is not synced, shared, or transmitted.
+**Fields inspected.** The content script reads the contents of the fields it supports so it can compare them against the rules you have enabled: every `<textarea>`, `<input>` elements of type `text`, `search`, `url`, `tel`, `email` and `password`, and any `contenteditable` region. Password inputs are included on purpose — an identifier pasted into the wrong box is exactly the case worth catching. What is read is compared in memory and discarded. It is never transmitted, stored, or logged.
+
+**No detection history.** The extension keeps no log, no counter, and no record of what was matched or where. Dismiss a banner and nothing about it remains.
+
+**Local storage.** The extension uses `chrome.storage.local` only to remember which detection rules you've toggled on or off in the popup settings. It stores a single `enabledRules` key. This data lives only on your device, is not synced, shared, or transmitted, and persists until you uninstall the extension.
 
 **Permissions.** The extension requests only:
 - `storage` — to remember your rule toggles
